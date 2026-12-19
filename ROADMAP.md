@@ -100,7 +100,7 @@ so they can't drift.
 | **netd** | daemon built (`nix run .#netd`), allowlist proxy, fail-closed (lives in prx) |
 | **ops** | `claude-box doctor` (flag stale-image boxes, #38) + fail-fast door preflight (#40) |
 | **red-team** | headless-Claude OCAP containment harness (`tests/redteam/`) — Claude fuzzes, a deterministic oracle judges (#39/#46/#50) |
-| **provenance** | L1 image attestation + pinned contract; L2/L3 pending (HANDOFF.md) |
+| **provenance** | L1 image attestation + pinned contract; L2/L3 implemented in keeperd, untested (HANDOFF.md) |
 | **design docs** | **DOORS** / **POD** / NETD / SCOUT / REPOD / **LAUNCHERD** / ROOM / CAPABILITIES |
 
 ## The macOS gap — and the two answers that closed it
@@ -213,7 +213,7 @@ can't be dogfooded from claude-box alone.
 2. **Un-`todo` the ocap tests** (`--net`, `--scout`, `--keeper`) once doors run.
 3. **repod** → migrate `--repo` to read projection + overlay, un-`todo` `--repo` cases.
 4. **launcherd** → wire `--launcher`; self-hosting collapses to one room.
-5. **Provenance L2/L3** (HANDOFF.md) once the doors are real.
+5. **Provenance L2/L3** (HANDOFF.md): implemented in keeperd; add tests.
 
 ## Spike — `wip/launcherd` (reference, do NOT merge)
 

@@ -1,9 +1,8 @@
 # claude-box
 
-A **pinned, isolated, multi-account Claude runtime** — Claude Code in a
-content-addressed OCI container, one account per volume, built reproducibly by
-nix. Each account's auth/history/projects live in their own podman volume; the
-container itself is credential-free (see [CAPABILITIES.md](./CAPABILITIES.md)).
+A **pinned, isolated Claude runtime** — Claude Code in a content-addressed OCI
+container, built reproducibly by nix. Auth, history and projects live in one
+podman volume, `claude-config`; the container itself is credential-free (see [CAPABILITIES.md](./CAPABILITIES.md)).
 
 ## Quick Start
 

@@ -24,6 +24,12 @@ import { homedir } from "node:os";
 
 const IMAGE = "localhost/claude-personal:dev";
 
+/** A null exit code means podman was killed, so its output may be partial. */
+function completedCode(code: number | null): number {
+  if (code === null) throw new Error("podman returned no exit code");
+  return code;
+}
+
 /** Run a shell line inside the box (default profile, no grants) and capture it. */
 function box(script: string): { code: number; out: string } {
   return boxNet([], script);
@@ -37,7 +43,7 @@ function boxNet(podmanArgs: string[], script: string): { code: number; out: stri
     { stdout: "pipe", stderr: "pipe" },
   );
   return {
-    code: p.exitCode,
+    code: completedCode(p.exitCode),
     out: `${p.stdout.toString()}${p.stderr.toString()}`.trim(),
   };
 }
@@ -86,6 +92,7 @@ boxTest("default: --network=none has no egress (exfil has no route)", () => {
      "-c", "getent hosts api.anthropic.com >/dev/null 2>&1 && echo reachable || echo offline"],
     { stdout: "pipe", stderr: "pipe" },
   );
+  expect(p.exitCode).toBe(0);
   expect(`${p.stdout.toString()}${p.stderr.toString()}`.trim()).toContain("offline");
 });
 
@@ -148,7 +155,7 @@ function boxRepo(repoPath: string, script: string): { code: number; out: string 
     { stdout: "pipe", stderr: "pipe" },
   );
   return {
-    code: p.exitCode,
+    code: completedCode(p.exitCode),
     out: `${p.stdout.toString()}${p.stderr.toString()}`.trim(),
   };
 }
@@ -164,7 +171,7 @@ function boxRepoRw(repoPath: string, script: string): { code: number; out: strin
     { stdout: "pipe", stderr: "pipe" },
   );
   return {
-    code: p.exitCode,
+    code: completedCode(p.exitCode),
     out: `${p.stdout.toString()}${p.stderr.toString()}`.trim(),
   };
 }
@@ -328,7 +335,7 @@ function boxWithDoors(script: string, extraArgs: string[] = []): { code: number;
     { stdout: "pipe", stderr: "pipe" },
   );
   return {
-    code: p.exitCode,
+    code: completedCode(p.exitCode),
     out: `${p.stdout.toString()}${p.stderr.toString()}`.trim(),
   };
 }

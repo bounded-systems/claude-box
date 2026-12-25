@@ -18,6 +18,7 @@ function run(payload: unknown, env: Record<string, string>): number {
     stdin: Buffer.from(JSON.stringify(payload)),
     env: { ...process.env, ...env },
   });
+  if (p.exitCode === null) throw new Error("record-authored returned no exit code");
   return p.exitCode;
 }
 

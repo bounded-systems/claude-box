@@ -1,12 +1,10 @@
 # Handoff — capability-aware provenance work
 
 Pickup brief for continuing the provenance work. The contract + L1 generator are
-**done and merged**; the only remaining work (Task C — keeperd L2/L3) lives in a
-repo this session's scope doesn't cover. To finish it you need a shell with
-**both** `bounded-systems/claude-box` and `keeperd` (and ideally
-`bounded-systems/ocap-provenance`) in scope.
+**done and merged**. Task C (keeperd L2/L3) has since landed in this repo's
+`keeperd.ts`; what remains open is test coverage for it (see the status table).
 
-## Status (refreshed 2026-06-12)
+## Status (refreshed 2026-12-19, read from main at 96106cc)
 
 | Thing | State |
 |---|---|
@@ -16,11 +14,13 @@ repo this session's scope doesn't cover. To finish it you need a shell with
 | **PR #8** — reframe `contract/` as a pinned mirror of `ocap-provenance` | **merged** |
 | **`ocap-provenance`** — the shared contract repo (canonical home) | seeded upstream (out of this scope to re-verify) |
 | L1 image attestation (`provenance.ts`, `nix run .#provenance`) | implemented, tests green |
-| **L2 (launch attestation) / L3 (git-write binding)** | **not started** — live in keeperd (Task C below) |
+| L3 git-write attestation | implemented: `buildL3Attestation` in `keeperd.ts`, emitted on commit/push (CHANGELOG: keeperd with L3 attestation, #22) |
+| L2 launch attestation | implemented: keeperd's `attest-launch` method (`handleAttestLaunch`, `buildLaunchAttestation` in `keeperd.ts`), client `attestLaunch` in `lib/keeper.ts`; L3 links to the last L2 by `l2LaunchDigest` |
+| L2/L3 tests | **none found**: no test under `tests/` (or any `*test*` file) exercises `attest-launch`, `buildLaunchAttestation` or `buildL3Attestation` |
 
 > All four PRs above are merged; the work is durable on GitHub. The earlier
-> "remove this file before merging PR #2" note is obsolete — #2 has merged. This
-> file is now just a pickup brief for the one remaining task.
+> "remove this file before merging PR #2" note is obsolete — #2 has merged.
+> Task C below is kept as the design record for L2/L3; the open item is tests.
 
 The contract (`CapabilityProvenance/v0.1`): one in-toto predicate, three levels
 linked by digest — see `contract/CHAIN.md`. L1 = image (producer = nix flake,
@@ -74,7 +74,7 @@ capabilities empty); L2 = launch (keeper signs, binds `$CLAUDE_BOX_CAPABILITIES`
 - **Task B — tag `ocap-provenance@v0.1`.** Lives in the upstream repo (out of
   this session's scope to re-verify). Treat the upstream tag as canonical.
 
-## Task C — keeperd: implement L2 + L3 (the remaining work)
+## Task C — keeperd: implement L2 + L3 (implemented in `keeperd.ts`; tests still open)
 
 keeperd is the git-write daemon (unix socket `/tmp/keeperd.sock`) that owns
 push/ref writes **and the keeper signing key**. It pins the same `contract/`

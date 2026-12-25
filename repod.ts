@@ -77,6 +77,9 @@ export function assertSafeRef(ref: string): void {
 
 function runGit(args: string[], cwd: string): { exitCode: number; stdout: string; stderr: string } {
   const proc = Bun.spawnSync(["git", ...args], { cwd, stdout: "pipe", stderr: "pipe" });
+  if (proc.exitCode === null) {
+    throw new Error(`git ${args[0]} returned no exit code: ${proc.stderr.toString().trim()}`);
+  }
   return {
     exitCode: proc.exitCode,
     stdout: proc.stdout.toString(),
